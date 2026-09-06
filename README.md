@@ -1,46 +1,37 @@
 ````markdown
 <div align="center">
+QueryPilot
+Source-aware AI orchestration for SQL, private documents, and live web research.
 
-# QueryPilot
+QueryPilot is a multi-source conversational AI system that determines which source should answer a query before generating the response.
 
-### Source-aware AI orchestration for SQL, private documents, and live web research.
-
-QueryPilot is a multi-source conversational AI system that determines **which source should answer a query before generating the response**.
-
-**SQL · RAG · Web · Voice**
-
+SQL · RAG · Web · Voice
 </div>
-
----
-
 ## Architecture
 
 ```text
                          USER
-                          │
-                          ▼
+                           │
+                           ▼
                     Streamlit UI
-                          │
-                          ▼
+                           │
+                           ▼
                  Intelligent Router
-                  /        |        \
-                 /         |         \
-                ▼          ▼          ▼
-            Document      SQL        Web
-              RAG        Agent      Search
-                │          │          │
-                ▼          ▼          ▼
-             FAISS      SQLite      DDGS
-                │          │          │
-          CrossEncoder     │          │
-                │          │          │
-                └──────────┼──────────┘
+                           │
+             ┌─────────────┼─────────────┐
+             ▼             ▼             ▼
+            RAG           SQL           Web
+             │             │             │
+          FAISS         SQLite         DDGS
+             │             │             │
+       CrossEncoder        │             │
+             │             │             │
+             └─────────────┼─────────────┘
                            ▼
                     Groq GPT-OSS-20B
                            │
                            ▼
-                    Grounded Response
-````
+                   Grounded Response
 
 ---
 
