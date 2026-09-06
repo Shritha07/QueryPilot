@@ -1,12 +1,13 @@
-````markdown
-<div align="center">
-QueryPilot
-Source-aware AI orchestration for SQL, private documents, and live web research.
+# QueryPilot
 
-QueryPilot is a multi-source conversational AI system that determines which source should answer a query before generating the response.
+### Source-aware AI orchestration for SQL, private documents, and live web research.
 
-SQL · RAG · Web · Voice
-</div>
+QueryPilot is a multi-source conversational AI system that determines **which source should answer a query before generating the response**.
+
+**SQL · RAG · Web · Voice**
+
+---
+
 ## Architecture
 
 ```text
@@ -24,7 +25,7 @@ SQL · RAG · Web · Voice
              │             │             │
           FAISS         SQLite         DDGS
              │             │             │
-       CrossEncoder        │             │
+       CrossEncoder       │             │
              │             │             │
              └─────────────┼─────────────┘
                            ▼
@@ -32,6 +33,7 @@ SQL · RAG · Web · Voice
                            │
                            ▼
                    Grounded Response
+```
 
 ---
 
@@ -48,8 +50,7 @@ QueryPilot separates **source selection**, **retrieval or execution**, and **gen
 
 The LLM is not treated as the source of truth.
 
-The selected source provides the underlying evidence or computation, while
-**Groq GPT-OSS-20B** performs reasoning and response synthesis.
+The selected source provides the underlying evidence or computation, while **Groq GPT-OSS-20B** performs reasoning and response synthesis.
 
 ---
 
@@ -71,9 +72,7 @@ Intelligent Router
             └── Live Web Search
 ```
 
-Document-specific signals are prioritized where appropriate, followed by
-strong SQL and database-related signals. Unmatched queries fall back to web
-search.
+Document-specific signals are prioritized where appropriate, followed by strong SQL and database-related signals. Unmatched queries fall back to web search.
 
 ---
 
@@ -102,18 +101,18 @@ FAISS IndexFlatIP
  └── Top 12 candidates
           │
           ▼
-CrossEncoder
- │
- └── Top 4 passages
+     CrossEncoder
           │
-          ▼
-Context Builder
-          │
-          ▼
-Groq GPT-OSS-20B
-          │
-          ▼
-Answer + [Page X]
+          └── Top 4 passages
+                   │
+                   ▼
+             Context Builder
+                   │
+                   ▼
+            Groq GPT-OSS-20B
+                   │
+                   ▼
+             Answer + [Page X]
 ```
 
 ### Retrieval Configuration
@@ -131,11 +130,9 @@ Answer + [Page X]
 | Chunk overlap       |                           450 characters |
 | Metadata            |                          PDF page number |
 
-Embeddings are normalized before insertion into `IndexFlatIP`, allowing inner
-product search to operate as cosine-similarity retrieval.
+Embeddings are normalized before insertion into `IndexFlatIP`, allowing inner product search to operate as cosine-similarity retrieval.
 
-Each chunk retains its originating page, allowing generated answers to cite
-the relevant source using `[Page X]`.
+Each chunk retains its originating page, allowing generated answers to cite the relevant source using `[Page X]`.
 
 ---
 
@@ -144,22 +141,22 @@ the relevant source using `[Page X]`.
 QueryPilot uses SHA-256 hashing to identify document content.
 
 ```text
-                    PDF
-                     │
-                     ▼
-                  SHA-256
-                     │
-              ┌──────┴──────┐
-              │             │
-          unchanged       changed
-              │             │
-              ▼             ▼
-        Cached FAISS    Rebuild index
-           index        + embeddings
+PDF
+ │
+ ▼
+SHA-256
+ │
+ ┌───────────────┐
+ │               │
+ ▼               ▼
+Unchanged      Changed
+ │               │
+ ▼               ▼
+Cached FAISS   Rebuild index
+index          + embeddings
 ```
 
-If the source document has not changed, the existing local retrieval index can
-be reused instead of rebuilding it.
+If the source document has not changed, the existing local retrieval index can be reused instead of rebuilding it.
 
 ---
 
@@ -167,20 +164,19 @@ be reused instead of rebuilding it.
 
 Structured data remains structured.
 
-QueryPilot connects the SQL route directly to SQLite rather than converting
-database records into vector embeddings.
+QueryPilot connects the SQL route directly to SQLite rather than converting database records into vector embeddings.
 
 ```text
 Natural-language Query
           │
           ▼
-    Intelligent Router
+Intelligent Router
           │
           ▼
-   LangChain SQL Agent
+LangChain SQL Agent
           │
           ▼
-        SQLite
+SQLite
           │
      ┌────┼───────────────┐
      │    │               │
@@ -188,7 +184,7 @@ Natural-language Query
  regions products      customers
      │                    │
      ▼                    ▼
- salespersons ────────── sales
+salespersons ────────── sales
           │
           ▼
     Database Answer
@@ -238,9 +234,7 @@ Groq GPT-OSS-20B
 Synthesized Response
 ```
 
-The web route is intentionally separate from private-document RAG because
-external information and private source material have different retrieval
-requirements.
+The web route is intentionally separate from private-document RAG because external information and private source material have different retrieval requirements.
 
 ---
 
@@ -252,7 +246,7 @@ Voice is treated as an input modality rather than a separate agent.
 Microphone
     │
     ▼
-  Whisper
+Whisper
     │
     ▼
 Transcribed Text
@@ -269,8 +263,7 @@ Intelligent Router
 
 ## Grounded Generation
 
-For document queries, the generation layer receives only the retrieved
-document context.
+For document queries, the generation layer receives only the retrieved document context.
 
 ```text
 1. Answer from retrieved document context.
@@ -330,23 +323,24 @@ The system was validated component-by-component during development.
 ## Engineering Decisions
 
 **Two-stage retrieval**
-FAISS provides high-recall candidate retrieval, followed by CrossEncoder
-reranking for higher-precision context selection.
+
+FAISS provides high-recall candidate retrieval, followed by CrossEncoder reranking for higher-precision context selection.
 
 **SQL instead of RAG**
-Structured transactional data remains in SQLite so joins, aggregation,
-filtering, and numerical operations remain exact.
+
+Structured transactional data remains in SQLite so joins, aggregation, filtering, and numerical operations remain exact.
 
 **Page-aware RAG**
+
 Document chunks retain source-page metadata, enabling `[Page X]` citations.
 
 **Content-addressed caching**
-SHA-256 document hashing allows unchanged documents to reuse their existing
-FAISS index.
+
+SHA-256 document hashing allows unchanged documents to reuse their existing FAISS index.
 
 **Source-first generation**
-The LLM synthesizes retrieved evidence or database results instead of acting
-as the underlying source of truth.
+
+The LLM synthesizes retrieved evidence or database results instead of acting as the underlying source of truth.
 
 ---
 
@@ -437,9 +431,4 @@ RESPOND
 
 > **Route intelligently. Retrieve deliberately. Answer from evidence.**
 
-<div align="center">
-
 **QueryPilot**
-
-</div>
-```
