@@ -1,0 +1,12 @@
+.env
+.env.*
+.venv/
+__pycache__/
+*.py[cod]
+*.db
+*.sqlite
+*.sqlite3
+.rag_cache/
+uploaded_document.pdf
+.agents/
+.DS_Store
