@@ -428,7 +428,3 @@ SYNTHESIZE
    ↓
 RESPOND
 ```
-
-> **Route intelligently. Retrieve deliberately. Answer from evidence.**
-
-**QueryPilot**
